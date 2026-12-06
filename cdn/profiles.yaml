@@ -1,0 +1,16 @@
+# Transcode profiles. Each is an ffmpeg arg list inserted between -i input and output.
+# ext = output file extension, mime = Content-Type served.
+mp4_480:
+  ext: mp4
+  mime: video/mp4
+  args: ["-vf", "scale=-2:480", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26",
+         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"]
+vine_loop:
+  ext: mp4
+  mime: video/mp4
+  args: ["-t", "6.5", "-vf", "scale=480:480:force_original_aspect_ratio=increase,crop=480:480",
+         "-c:v", "libx264", "-crf", "26", "-c:a", "aac", "-movflags", "+faststart"]
+thumb_jpg:
+  ext: jpg
+  mime: image/jpeg
+  args: ["-ss", "0.5", "-frames:v", "1", "-vf", "scale=480:-2"]

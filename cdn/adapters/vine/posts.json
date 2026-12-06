@@ -1,0 +1,5 @@
+[
+  {"id": 1000000001, "username": "revived", "user_id": 1,
+   "description": "first revived vine",
+   "video_path": "videos/1000000001.mp4", "thumb_path": "thumbs/1000000001.jpg", "loops": 0}
+]

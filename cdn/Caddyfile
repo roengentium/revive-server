@@ -1,0 +1,83 @@
+{
+	auto_https disable_redirects
+}
+
+(access) {
+	log
+}
+(vine_tls) {
+	tls /certs/leaf.pem /certs/leaf.key
+}
+(to_cdn) {
+	# /internal/* is the CDN's admin API (upload/alias/transcode, token-gated
+	# in app.py). It should never be reachable from a public-facing app
+	# host -- only from whatever you use locally/internally to seed content
+	# (curl from the host, another container, etc). Block it here before
+	# the proxy even forwards the request, so a forgotten/default token
+	# can't be brute-forced from the internet.
+	@internal path /internal/*
+	respond @internal "not found" 404
+	reverse_proxy cdn:8080   # Host header is preserved, so alias lookup by host works
+}
+(to_vine_api) {
+	reverse_proxy vine-adapter:9000
+}
+
+# ---- vine 5.14.0: hosts are hardcoded in the APK ----
+# HTTPS and HTTP are separate blocks: Caddy rejects a `tls` directive in a block that also covers http://.
+https://media.vineapp.com {
+	import access
+	import vine_tls
+	import to_cdn
+}
+http://media.vineapp.com {
+	import access
+	import to_cdn
+}
+
+https://api.vineapp.com, https://config.vineapp.com {
+	import access
+	import vine_tls
+	import to_vine_api
+}
+http://api.vineapp.com, http://config.vineapp.com {
+	import access
+	import to_vine_api
+}
+
+(to_musically_api) {
+	reverse_proxy musically-adapter:9100
+}
+
+# ---- musical.ly (7.6.0 client; multiple hosts share this cert) ----
+https://api.musical.ly, https://api2.musical.ly, https://www.musical.ly {
+	import access
+	tls /certs/leaf-musically.pem /certs/leaf-musically.key
+	import to_musically_api
+}
+http://api.musical.ly, http://api2.musical.ly, http://www.musical.ly {
+	import access
+	import to_musically_api
+}
+
+(to_snapchat_api) {
+	reverse_proxy snapchat-adapter:9200
+}
+
+# ---- snapchat (10.22.7.0 client; OkHttp CertificatePinner, not yet confirmed what's pinned) ----
+https://app.snapchat.com, https://auth.snapchat.com, https://accounts.snapchat.com, https://sks.snapchat.com {
+	import access
+	tls /certs/leaf-snapchat.pem /certs/leaf-snapchat.key
+	import to_snapchat_api
+}
+http://app.snapchat.com, http://auth.snapchat.com, http://accounts.snapchat.com, http://sks.snapchat.com {
+	import access
+	import to_snapchat_api
+}
+
+# ---- anything else that reaches us over plain HTTP gets logged and a 404 ----
+# (unmapped HTTPS hosts show up in the DNS query log instead: `docker compose logs dns`)
+http:// {
+	import access
+	respond "unmapped host" 404
+}

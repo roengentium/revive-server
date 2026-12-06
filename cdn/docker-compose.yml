@@ -1,0 +1,70 @@
+services:
+  cdn:
+    build: .
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN in .env -- see .env.example}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-524288000}
+      FFMPEG_TIMEOUT_S: ${FFMPEG_TIMEOUT_S:-120}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-30}
+      RATE_LIMIT_WINDOW_S: ${RATE_LIMIT_WINDOW_S:-60}
+    volumes:
+      - cdn-data:/data
+    expose: ["8080"]
+    mem_limit: 768m
+    cpus: 1.5
+    restart: unless-stopped
+
+  vine-adapter:
+    build: ./adapters/vine
+    volumes:
+      - vine-data:/data
+    expose: ["9000"]
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+  musically-adapter:
+    build: ./adapters/musically
+    volumes:
+      - musically-data:/data
+    expose: ["9100"]
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+  snapchat-adapter:
+    build: ./adapters/snapchat
+    volumes:
+      - snapchat-data:/data
+    expose: ["9200"]
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+    depends_on: [cdn, vine-adapter, musically-adapter, snapchat-adapter]
+    mem_limit: 256m
+    cpus: 1.0
+    restart: unless-stopped
+
+  dns:
+    build: ./dnsmasq
+    volumes:
+      - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro   # edit + `docker compose restart dns`
+    ports: ["53:53/udp", "53:53/tcp"]
+    cap_add: [NET_ADMIN]
+    mem_limit: 64m
+    restart: unless-stopped
+
+volumes:
+  snapchat-data:
+  musically-data:
+  vine-data:
+  cdn-data:
+  caddy-data:

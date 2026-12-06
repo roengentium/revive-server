@@ -1,0 +1,18 @@
+# Private keys and generated certificates
+cdn/certs/*.key
+cdn/certs/*.pem
+cdn/certs/*.der
+cdn/certs/*.pin
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
