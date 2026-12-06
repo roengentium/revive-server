@@ -15,7 +15,7 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 DEFAULTS = {
-    "server_ip": "192.168.1.89",
+    "server_ip": "192.168.X.XX", # REPLACE WITH YOUR IP
     "api_host": "api.vineapp.com",
     "media_host": "media.vineapp.com",
     "username": "",
