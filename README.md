@@ -1,19 +1,38 @@
-# Private CDN starter
+# revive-server
 
-    pip install -r requirements.txt   # also needs ffmpeg on PATH
-    INTERNAL_TOKEN=secret python app.py
+Self-hosted backend for running old mobile clients whose
+original servers are gone.
 
-Upload + alias in one call (host/path = the URL an old client will request):
+## What this is
 
-    curl -H "X-Internal-Token: secret" -F file=@v1.mp4 \
-         -F host=v.cdn.example -F path=videos/abc123.mp4 http://localhost:8080/internal/upload
+Reimplementations of dead/old mobile backends built from protocol research: decompiled clients,
+network captures, and existing public writeups.
 
-Transcode, then alias the variant:
+## Scope:
+| App                | Status            | Notes |
+|--------------------|-------------------|-------|
+| Vine                | Dead service       | Full adapter: auth, timelines, posts, likes, comments, follows |
+| musical.ly (pre-2018 redesign) | Dead service | Full adapter: `aweme/v1/*` routes, login, feed, follow graph |
+| TikTok (August 2018-~early 2020) | Dead? Service| write notes here later |
 
-    curl -H "X-Internal-Token: secret" -H "Content-Type: application/json" \
-         -d '{"sha256":"<sha>","profile":"vine_loop"}' http://localhost:8080/internal/transcode
-    curl -H "X-Internal-Token: secret" http://localhost:8080/internal/variant/<sha>/vine_loop
+If you fork this to build out the live-service adapters further: keep
+them off any network a real device with real credentials might reach, and
+don't make them convincing enough to be mistaken for the genuine login
+flow.
 
-Fetch (supports Range): curl -H "Host: v.cdn.example" -r 0-99 http://localhost:8080/videos/abc123.mp4
+## Setup
 
-Every public request is logged to data/requests.log (host, path, UA, platform, Range).
+See `cdn/QUICKSTART.md` and `cdn/GATEWAY.md`. Short version:
+
+```
+export INTERNAL_TOKEN=something-real
+bash certs/gen_certs.sh
+docker compose up --build
+```
+
+Then point a device's DNS at this machine, install `certs/ca.der` as a
+trusted CA.
+
+## License
+
+See `LICENSE` (MIT).
