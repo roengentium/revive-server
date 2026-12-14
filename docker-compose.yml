@@ -1,0 +1,63 @@
+services:
+  cdn:
+    build: .
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-change-me}
+    volumes:
+      - cdn-data:/data
+    expose: ["8080"]
+
+  vine-adapter:
+    build: ./adapters/vine
+    volumes:
+      - vine-data:/data
+    expose: ["9000"]
+
+  musically-adapter:
+    build: ./adapters/musically
+    volumes:
+      - musically-data:/data
+    expose: ["9100"]
+
+  snapchat-adapter:
+    build: ./adapters/snapchat
+    volumes:
+      - snapchat-data:/data
+    expose: ["9200"]
+
+  instagram-adapter:
+    build: ./adapters/instagram
+    volumes:
+      - instagram-data:/data
+    expose: ["9300"]
+
+  yikyak-adapter:
+    build: ./adapters/yikyak
+    volumes:
+      - yikyak-data:/data
+    expose: ["9400"]
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+    depends_on: [cdn, vine-adapter, musically-adapter, snapchat-adapter, instagram-adapter, yikyak-adapter]
+
+  dns:
+    build: ./dnsmasq
+    volumes:
+      - ./dnsmasq/dnsmasq.conf:/etc/dnsmasq.conf:ro   # edit + `docker compose restart dns`
+    ports: ["53:53/udp", "53:53/tcp"]
+    cap_add: [NET_ADMIN]
+
+volumes:
+  yikyak-data:
+  instagram-data:
+  snapchat-data:
+  musically-data:
+  vine-data:
+  cdn-data:
+  caddy-data:

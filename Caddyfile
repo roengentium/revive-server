@@ -1,0 +1,105 @@
+{
+	auto_https disable_redirects
+}
+
+(access) {
+	log
+}
+(vine_tls) {
+	tls /certs/leaf.pem /certs/leaf.key
+}
+(to_cdn) {
+	reverse_proxy cdn:8080   # Host header is preserved, so alias lookup by host works
+}
+(to_vine_api) {
+	reverse_proxy vine-adapter:9000
+}
+
+# ---- vine 5.14.0: hosts are hardcoded in the APK ----
+# HTTPS and HTTP are separate blocks: Caddy rejects a `tls` directive in a block that also covers http://.
+https://media.vineapp.com {
+	import access
+	import vine_tls
+	import to_cdn
+}
+http://media.vineapp.com {
+	import access
+	import to_cdn
+}
+
+https://api.vineapp.com, https://config.vineapp.com {
+	import access
+	import vine_tls
+	import to_vine_api
+}
+http://api.vineapp.com, http://config.vineapp.com {
+	import access
+	import to_vine_api
+}
+
+(to_musically_api) {
+	reverse_proxy musically-adapter:9100
+}
+
+# ---- musical.ly (7.6.0 client; multiple hosts share this cert) ----
+https://api.musical.ly, https://api2.musical.ly, https://www.musical.ly {
+	import access
+	tls /certs/leaf-musically.pem /certs/leaf-musically.key
+	import to_musically_api
+}
+http://api.musical.ly, http://api2.musical.ly, http://www.musical.ly {
+	import access
+	import to_musically_api
+}
+
+(to_snapchat_api) {
+	reverse_proxy snapchat-adapter:9200
+}
+
+# ---- snapchat (10.22.7.0 client; OkHttp CertificatePinner, not yet confirmed what's pinned) ----
+https://app.snapchat.com, https://auth.snapchat.com, https://accounts.snapchat.com, https://sks.snapchat.com {
+	import access
+	tls /certs/leaf-snapchat.pem /certs/leaf-snapchat.key
+	import to_snapchat_api
+}
+http://app.snapchat.com, http://auth.snapchat.com, http://accounts.snapchat.com, http://sks.snapchat.com {
+	import access
+	import to_snapchat_api
+}
+
+(to_instagram_api) {
+	reverse_proxy instagram-adapter:9300
+}
+
+# ---- instagram 6.24.0 (2015 client; no pinning found, plain Apache HttpClient) ----
+https://i.instagram.com, https://api.instagram.com, https://www.instagram.com {
+	import access
+	tls /certs/leaf-instagram.pem /certs/leaf-instagram.key
+	import to_instagram_api
+}
+http://i.instagram.com, http://api.instagram.com, http://www.instagram.com {
+	import access
+	import to_instagram_api
+}
+
+(to_yikyak_api) {
+	reverse_proxy yikyak-adapter:9400
+}
+
+# ---- yik yak 3.2.2 (2016 client; no pinning found at all, plain Apache/OkHttp) ----
+https://us-central-api.yikyakapi.net, https://content.yikyakapi.net, https://notify.yikyakapi.net, https://bc.yikyakapi.net, https://signedup.yikyakapi.net, https://lv.yikyakapi.net, https://www.yikyakapp.com, https://api.parse.com {
+	import access
+	tls /certs/leaf-yikyak.pem /certs/leaf-yikyak.key
+	import to_yikyak_api
+}
+http://us-central-api.yikyakapi.net, http://content.yikyakapi.net, http://notify.yikyakapi.net, http://bc.yikyakapi.net, http://signedup.yikyakapi.net, http://lv.yikyakapi.net, http://www.yikyakapp.com, http://api.parse.com {
+	import access
+	import to_yikyak_api
+}
+
+# ---- anything else that reaches us over plain HTTP gets logged and a 404 ----
+# (unmapped HTTPS hosts show up in the DNS query log instead: `docker compose logs dns`)
+http:// {
+	import access
+	respond "unmapped host" 404
+}

@@ -1,0 +1,44 @@
+# --- Secrets & certs ---
+# The CA private key and every leaf key/cert are specific to one deployment.
+# Never commit these; gen_certs.sh regenerates them locally for anyone who clones this.
+certs/*.key
+certs/*.pem
+certs/*.der
+certs/*.pin
+certs/*.csr
+certs/*.srl
+.env
+
+# --- Runtime data (created by the apps themselves, not source) ---
+**/data/
+*.db
+*.sqlite
+*.sqlite3
+unmatched.log
+requests.log
+
+# --- APKs: original or patched, never commit these ---
+*.apk
+*.apkm
+*.xapk
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- Docker ---
+*.pid
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Decompiled source trees (if you ever leave one sitting around) ---
+*_src/
+vine_src/
+musically_src/
