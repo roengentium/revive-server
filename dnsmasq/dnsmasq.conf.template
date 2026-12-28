@@ -1,0 +1,38 @@
+# Resolve revived-app domains to THIS machine; forward everything else upstream
+# so the phone keeps working internet (Android's connectivity check needs it).
+no-hosts
+server=192.168.1.1
+server=1.1.1.1
+
+# --- vine (hosts from the APK resources) ---
+address=/api.vineapp.com/__LAN_IP__
+address=/config.vineapp.com/__LAN_IP__
+address=/media.vineapp.com/__LAN_IP__
+
+# --- musical.ly (hosts from APK strings) ---
+address=/api.musical.ly/__LAN_IP__
+address=/api2.musical.ly/__LAN_IP__
+address=/www.musical.ly/__LAN_IP__
+
+# --- snapchat (hosts from APK strings) ---
+address=/app.snapchat.com/__LAN_IP__
+address=/auth.snapchat.com/__LAN_IP__
+address=/accounts.snapchat.com/__LAN_IP__
+address=/sks.snapchat.com/__LAN_IP__
+
+# --- instagram (hosts from APK strings) ---
+address=/i.instagram.com/__LAN_IP__
+address=/api.instagram.com/__LAN_IP__
+address=/www.instagram.com/__LAN_IP__
+
+# --- yik yak (hosts from APK strings) ---
+address=/us-central-api.yikyakapi.net/__LAN_IP__
+address=/content.yikyakapi.net/__LAN_IP__
+address=/notify.yikyakapi.net/__LAN_IP__
+address=/bc.yikyakapi.net/__LAN_IP__
+address=/signedup.yikyakapi.net/__LAN_IP__
+address=/lv.yikyakapi.net/__LAN_IP__
+address=/www.yikyakapp.com/__LAN_IP__
+address=/api.parse.com/__LAN_IP__
+
+bind-interfaces

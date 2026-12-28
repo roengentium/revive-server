@@ -1,0 +1,98 @@
+name: cdn
+
+x-app: &app
+  build: .
+  image: revive-apps
+  restart: unless-stopped
+
+services:
+  cdn:
+    <<: *app
+    working_dir: /srv/cdn
+    command: ["python", "app.py"]
+    environment: {CDN_DATA: /data, INTERNAL_TOKEN: "${INTERNAL_TOKEN:?run ./setup.sh first}"}
+    volumes: ["cdn-data:/data"]
+  vine-adapter:
+    <<: *app
+    working_dir: /srv/vine
+    command: ["python", "app.py"]
+    environment: {VINE_DATA: /data}
+    volumes: ["vine-data:/data"]
+  musically-adapter:
+    <<: *app
+    working_dir: /srv/musically
+    command: ["python", "app.py"]
+    environment: {MUSICALLY_DATA: /data}
+    volumes: ["musically-data:/data"]
+  instagram-adapter:
+    <<: *app
+    working_dir: /srv/instagram
+    command: ["python", "app.py"]
+    environment: {INSTAGRAM_DATA: /data}
+    volumes: ["instagram-data:/data"]
+  snapchat-adapter:
+    <<: *app
+    working_dir: /srv/stub
+    command: ["python", "app.py"]
+    environment: {STUB_DATA: /data, PORT: 9200}
+    volumes: ["snapchat-data:/data"]
+  yikyak-adapter:
+    <<: *app
+    working_dir: /srv/stub
+    command: ["python", "app.py"]
+    environment: {STUB_DATA: /data, PORT: 9400}
+    volumes: ["yikyak-data:/data"]
+  discord:
+    <<: *app
+    working_dir: /srv/discord
+    command: ["python", "revive_server.py"]
+    environment: {DISCORD_DATA: /data, PUBLIC_URL: "http://${LAN_IP}:9500", INVITE_CODE: "${INVITE_CODE:-}"}
+    volumes: ["./data/discord:/data"]
+    ports: ["9500:9500/tcp", "9500:9500/udp"]
+  amino:
+    <<: *app
+    working_dir: /srv/amino
+    command: ["python", "amino_server.py"]
+    environment: {AMINO_DATA: /data}
+    volumes: ["./data/amino:/data"]
+    ports: ["9600:9600"]
+  twitter:
+    <<: *app
+    working_dir: /srv/twitter
+    command: ["python", "twitter_server.py"]
+    environment: {TWITTER_DATA: /data}
+    volumes: ["./data/twitter:/data"]
+    ports: ["9700:9700"]
+
+  gplus-adapter:
+    <<: *app
+    working_dir: /srv/gplus
+    command: ["python", "app.py"]
+    environment: {GPLUS_DATA: /data}
+    volumes: ["gplus-data:/data"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: {LAN_IP: "${LAN_IP}"}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./certs:/certs:ro", "caddy-data:/data"]
+    depends_on: [cdn, vine-adapter, musically-adapter, instagram-adapter, snapchat-adapter, yikyak-adapter, discord, amino, twitter]
+
+  dns:
+    build: ./dnsmasq
+    restart: unless-stopped
+    environment: {LAN_IP: "${LAN_IP}"}
+    network_mode: host
+    cap_add: [NET_ADMIN]
+
+  # optional: BOT_TOKEN=... docker compose --profile bot up -d pingbot
+  pingbot:
+    image: python:3.9-slim
+    profiles: [bot]
+    environment: {REVIVE_URL: "http://discord:9500", BOT_TOKEN: "${BOT_TOKEN:-}"}
+    volumes: ["./services/discord/pingbot.py:/pingbot.py:ro"]
+    command: sh -c "pip install -q --no-deps discord.py==1.7.3 && pip install -q aiohttp==3.8.6 && python /pingbot.py"
+    depends_on: [discord]
+
+volumes: {gplus-data: , cdn-data: , vine-data: , musically-data: , instagram-data: , snapchat-data: , yikyak-data: , caddy-data: }

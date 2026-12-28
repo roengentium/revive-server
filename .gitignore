@@ -1,0 +1,49 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.key
+*.pem
+*.p12
+*.pfx
+*.srl
+*.crt
+*.cer
+*.mobileprovision
+*service-account*.json
+certs/*
+!certs/*.sh
+
+# accounts, messages, uploads and logs
+data/
+amino_media/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+crash.txt
+
+# app binaries (other people's code: each user patches their own copy)
+*.apk
+*.apks
+*.apkm
+*.xapk
+*.idsig
+*.ipa
+*.dex
+*.jar
+*.7z
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+Thumbs.db
+desktop.ini
+.DS_Store
