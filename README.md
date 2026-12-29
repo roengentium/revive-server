@@ -1,10 +1,6 @@
 # revive-server
 
-One Docker stack for all the revival backends.
-
-    ./setup.sh 192.168.1.253      # your server's LAN IP
-    docker compose up -d --build
-    docker compose logs -f
+revives older apps
 
 | App | How the phone reaches it | State (from the code's own notes) |
 |---|---|---|
