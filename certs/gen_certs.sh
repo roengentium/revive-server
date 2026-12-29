@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Private CA + one leaf cert for all revived Vine hosts, plus an APK signing key.
-# Output: ca.pem/ca.key, ca.der (install on the phone), leaf.pem/leaf.key (Caddy), ca.pin (for the APK patch),
-#         apk.pem/apk.key (APK signing). Keep the .key files private.
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ ! -f ca.pem ]; then
@@ -17,7 +14,7 @@ openssl x509 -in ca.pem -pubkey -noout | openssl pkey -pubin -outform DER | open
 openssl req -x509 -newkey rsa:2048 -nodes -keyout apk.key -out apk.pem -days 10000 -sha256 -subj "/CN=Revive APK Signer"
 fi
 
-leaf() {  # name, SANs; existing certs are kept
+leaf() {  # name
   [ -f "$1.pem" ] && return 0
   openssl req -newkey rsa:2048 -nodes -keyout "$1.key" -out "$1.csr" -subj "/CN=Revive $1"
   printf "basicConstraints=CA:false\nkeyUsage=digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=%s\n" "$2" > "$1.ext"
